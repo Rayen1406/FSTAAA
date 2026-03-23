@@ -19,8 +19,22 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await login(email, password);
-      router.push(data.user.role === 'admin' ? '/admin' : '/dashboard');
+      if (data.user.role === 'admin') {
+        router.push('/admin');
+      } else if (data.user.role === 'teacher') {
+        router.push('/teacher');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
+      if (err.code === 'NOT_VERIFIED' || err.message?.includes('verify')) {
+        router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
+        return;
+      }
+      if (err.code === 'NOT_APPROVED') {
+        setError('Your account is verified, but still pending Admin approval.');
+        return;
+      }
       setError(err.message);
     } finally {
       setLoading(false);
@@ -57,7 +71,7 @@ export default function LoginPage() {
               className="form-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Enter your password"
               required
               id="login-password"
             />
@@ -69,7 +83,7 @@ export default function LoginPage() {
             disabled={loading}
             id="login-submit"
           >
-            {loading ? 'Signing in...' : '🚀 Sign In'}
+            {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 

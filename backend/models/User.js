@@ -25,23 +25,34 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['student', 'admin'],
+    enum: ['student', 'teacher', 'admin'],
     default: 'student',
   },
   avatar: {
     type: String,
     default: '',
   },
-  xp: {
-    type: Number,
-    default: 0,
+  bio: {
+    type: String,
+    default: '',
+    maxlength: 500,
   },
-  badges: [{
-    name: { type: String },
-    description: { type: String },
-    icon: { type: String },
-    earnedAt: { type: Date, default: Date.now },
-  }],
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  isApproved: {
+    type: Boolean,
+    default: false,
+  },
+  otp: {
+    type: String,
+    select: false,
+  },
+  otpExpires: {
+    type: Date,
+    select: false,
+  },
 }, { timestamps: true });
 
 // Hash password before save

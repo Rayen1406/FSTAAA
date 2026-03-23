@@ -9,6 +9,24 @@ const register = async (req, res, next) => {
   }
 };
 
+const verifyOtp = async (req, res, next) => {
+  try {
+    const result = await authService.verifyOtp(req.body);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resendOtp = async (req, res, next) => {
+  try {
+    const result = await authService.resendOtp(req.body);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const login = async (req, res, next) => {
   try {
     const result = await authService.loginUser(req.body);
@@ -36,4 +54,13 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { register, login, getProfile, updateProfile };
+const changePassword = async (req, res, next) => {
+  try {
+    const result = await authService.changePassword(req.user._id, req.body.oldPassword, req.body.newPassword);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { register, verifyOtp, resendOtp, login, getProfile, updateProfile, changePassword };

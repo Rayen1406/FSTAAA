@@ -2,11 +2,22 @@ const Lesson = require('../models/Lesson');
 const Course = require('../models/Course');
 const Enrollment = require('../models/Enrollment');
 
-const createLesson = async (lessonData) => {
+const createLesson = async (lessonData, file) => {
   const course = await Course.findById(lessonData.course);
   if (!course) {
     const error = new Error('Course not found');
     error.statusCode = 404;
+    throw error;
+  }
+
+  // If a file was uploaded, use its path as content
+  if (file) {
+    lessonData.content = `/uploads/${file.filename}`;
+  }
+
+  if (!lessonData.content) {
+    const error = new Error('Content is required (URL or file upload)');
+    error.statusCode = 400;
     throw error;
   }
 
@@ -20,7 +31,11 @@ const createLesson = async (lessonData) => {
   return lesson;
 };
 
-const updateLesson = async (lessonId, updates) => {
+const updateLesson = async (lessonId, updates, file) => {
+  if (file) {
+    updates.content = `/uploads/${file.filename}`;
+  }
+
   const lesson = await Lesson.findByIdAndUpdate(lessonId, updates, {
     new: true,
     runValidators: true,

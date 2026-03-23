@@ -5,16 +5,6 @@ import Navbar from '../../components/Navbar';
 import { courseAPI } from '../../services/api';
 import Link from 'next/link';
 
-const categoryIcons = {
-  aerodynamics: '✈️',
-  navigation: '🧭',
-  meteorology: '🌤️',
-  regulations: '📋',
-  'flight-mechanics': '⚙️',
-  safety: '🛡️',
-  general: '📚',
-};
-
 export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +51,7 @@ export default function CoursesPage() {
             <input
               type="text"
               className="search-input"
-              placeholder="🔍 Search courses..."
+              placeholder="Search courses..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               id="course-search"
@@ -89,7 +79,11 @@ export default function CoursesPage() {
             <div className="loading-spinner"><div className="spinner"></div></div>
           ) : courses.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">🔍</div>
+              <div className="empty-state-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="1.5">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
               <h3>No courses found</h3>
               <p>Try adjusting your search or filters.</p>
             </div>
@@ -98,7 +92,9 @@ export default function CoursesPage() {
               {courses.map((course) => (
                 <Link href={`/courses/${course._id}`} key={course._id} className="course-card animate-in">
                   <div className="course-card-thumb">
-                    {categoryIcons[course.category] || '📚'}
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="1.5">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
                   </div>
                   <div className="course-card-body">
                     <span className="course-card-category">{course.category}</span>

@@ -2,7 +2,7 @@ const lessonService = require('../services/lessonService');
 
 const createLesson = async (req, res, next) => {
   try {
-    const lesson = await lessonService.createLesson(req.body);
+    const lesson = await lessonService.createLesson(req.body, req.file);
     res.status(201).json(lesson);
   } catch (error) {
     next(error);
@@ -11,7 +11,7 @@ const createLesson = async (req, res, next) => {
 
 const updateLesson = async (req, res, next) => {
   try {
-    const lesson = await lessonService.updateLesson(req.params.id, req.body);
+    const lesson = await lessonService.updateLesson(req.params.id, req.body, req.file);
     res.json(lesson);
   } catch (error) {
     next(error);

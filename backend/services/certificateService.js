@@ -7,7 +7,6 @@ const User = require('../models/User');
 const Course = require('../models/Course');
 
 const generateCertificate = async (userId, courseId) => {
-  // Check enrollment completion
   const enrollment = await Enrollment.findOne({ user: userId, course: courseId });
   if (!enrollment || !enrollment.isCompleted) {
     const error = new Error('Course must be completed before certificate generation');
@@ -15,7 +14,6 @@ const generateCertificate = async (userId, courseId) => {
     throw error;
   }
 
-  // Check if certificate already exists
   const existing = await Certificate.findOne({ user: userId, course: courseId });
   if (existing) {
     return existing;
@@ -27,18 +25,6 @@ const generateCertificate = async (userId, courseId) => {
     user: userId,
     course: courseId,
     certificateId,
-  });
-
-  // Gamification: XP + badge for certification
-  await User.findByIdAndUpdate(userId, {
-    $inc: { xp: 100 },
-    $push: {
-      badges: {
-        name: 'Certified',
-        description: 'Earned a course certificate',
-        icon: '🏆',
-      },
-    },
   });
 
   return certificate;

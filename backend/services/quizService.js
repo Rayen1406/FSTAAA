@@ -1,6 +1,5 @@
 const Quiz = require('../models/Quiz');
 const Result = require('../models/Result');
-const User = require('../models/User');
 
 const createQuiz = async (quizData) => {
   const quiz = await Quiz.create(quizData);
@@ -48,23 +47,6 @@ const submitQuiz = async (quizId, userId, userAnswers) => {
     passed,
     answers,
   });
-
-  // Gamification: XP for quiz completion
-  const xpEarned = passed ? 50 : 10;
-  const update = { $inc: { xp: xpEarned } };
-
-  // Badge for perfect score
-  if (score === 100) {
-    update.$push = {
-      badges: {
-        name: 'Perfect Score',
-        description: `Achieved 100% on ${quiz.title}`,
-        icon: '🎯',
-      },
-    };
-  }
-
-  await User.findByIdAndUpdate(userId, update);
 
   return { result, score, passed, correctCount, totalQuestions: quiz.questions.length };
 };

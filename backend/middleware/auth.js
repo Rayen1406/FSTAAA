@@ -34,4 +34,22 @@ const requireAdmin = (req, res, next) => {
   }
 };
 
-module.exports = { protect, requireAdmin };
+const requireTeacher = (req, res, next) => {
+  if (req.user && (req.user.role === 'teacher' || req.user.role === 'admin')) {
+    next();
+  } else {
+    return res.status(403).json({ message: 'Access denied. Teacher or Admin only.' });
+  }
+};
+
+const requireRole = (...roles) => {
+  return (req, res, next) => {
+    if (req.user && roles.includes(req.user.role)) {
+      next();
+    } else {
+      return res.status(403).json({ message: `Access denied. Required role: ${roles.join(' or ')}` });
+    }
+  };
+};
+
+module.exports = { protect, requireAdmin, requireTeacher, requireRole };

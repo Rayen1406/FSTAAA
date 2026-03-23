@@ -64,7 +64,11 @@ export default function QuizPage({ params }) {
         <div className="page-container">
           <div className="page-content">
             <div className="empty-state">
-              <div className="empty-state-icon">📝</div>
+              <div className="empty-state-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="1.5">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
               <h3>No quiz available for this course</h3>
             </div>
           </div>
@@ -81,9 +85,6 @@ export default function QuizPage({ params }) {
           <div className="page-content">
             <div className="quiz-container animate-in">
               <div className="quiz-result card">
-                <div style={{ fontSize: '3rem', marginBottom: 16 }}>
-                  {result.passed ? '🎉' : '😔'}
-                </div>
                 <div className={`result-score ${result.passed ? 'result-pass' : 'result-fail'}`}>
                   {result.score}%
                 </div>
@@ -138,7 +139,7 @@ export default function QuizPage({ params }) {
             <div className="quiz-header">
               <h1 className="page-title">{quiz.title}</h1>
               <p style={{ color: 'var(--text-secondary)' }}>
-                {quiz.questions.length} questions • Pass: {quiz.passingScore}%
+                {quiz.questions.length} questions | Pass: {quiz.passingScore}%
               </p>
             </div>
 
@@ -174,7 +175,7 @@ export default function QuizPage({ params }) {
                 onClick={() => setCurrentQ(Math.max(0, currentQ - 1))}
                 disabled={currentQ === 0}
               >
-                ← Previous
+                Previous
               </button>
 
               {currentQ < quiz.questions.length - 1 ? (
@@ -183,7 +184,7 @@ export default function QuizPage({ params }) {
                   onClick={() => setCurrentQ(currentQ + 1)}
                   disabled={answers[currentQ] === -1}
                 >
-                  Next →
+                  Next
                 </button>
               ) : (
                 <button
@@ -191,7 +192,7 @@ export default function QuizPage({ params }) {
                   onClick={handleSubmit}
                   disabled={answers.includes(-1)}
                 >
-                  🎯 Submit Quiz
+                  Submit Quiz
                 </button>
               )}
             </div>

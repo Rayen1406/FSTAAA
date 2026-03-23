@@ -36,13 +36,21 @@ export default function VerifyPage({ params }) {
       <div className="verify-card animate-in">
         {error ? (
           <>
-            <div className="verify-icon">❌</div>
+            <div className="verify-icon" style={{ color: 'var(--accent-red)' }}>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
             <h2 style={{ color: 'var(--accent-red)', marginBottom: 8 }}>Invalid Certificate</h2>
             <p style={{ color: 'var(--text-secondary)' }}>{error}</p>
           </>
         ) : certificate ? (
           <>
-            <div className="verify-icon">✅</div>
+            <div className="verify-icon" style={{ color: 'var(--accent-green)' }}>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
             <h2 style={{ color: 'var(--accent-green)', marginBottom: 8 }}>Verified Certificate</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
               This certificate is authentic and valid.
@@ -59,7 +67,7 @@ export default function VerifyPage({ params }) {
               </div>
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Level / Category</div>
-                <div style={{ fontWeight: 600 }}>{certificate.course?.level} • {certificate.course?.category}</div>
+                <div style={{ fontWeight: 600 }}>{certificate.course?.level} | {certificate.course?.category}</div>
               </div>
               <div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>Issued</div>

@@ -1,6 +1,5 @@
 const Enrollment = require('../models/Enrollment');
 const Course = require('../models/Course');
-const User = require('../models/User');
 
 const enrollInCourse = async (userId, courseId) => {
   const course = await Course.findById(courseId);
@@ -18,10 +17,6 @@ const enrollInCourse = async (userId, courseId) => {
   }
 
   const enrollment = await Enrollment.create({ user: userId, course: courseId });
-
-  // Gamification: grant XP for enrolling
-  await User.findByIdAndUpdate(userId, { $inc: { xp: 10 } });
-
   return enrollment;
 };
 

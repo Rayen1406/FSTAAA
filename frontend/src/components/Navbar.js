@@ -25,18 +25,21 @@ export default function Navbar() {
         {!user ? (
           <>
             <Link href="/login" className={isActive('/login')}>Login</Link>
-            <Link href="/register" className={`btn btn-primary btn-sm`}>Get Started</Link>
+            <Link href="/register" className="btn btn-primary btn-sm">Get Started</Link>
           </>
         ) : (
           <>
             <Link href="/dashboard" className={isActive('/dashboard')}>Dashboard</Link>
             <Link href="/courses" className={isActive('/courses')}>Courses</Link>
             <Link href="/certificates" className={isActive('/certificates')}>Certificates</Link>
+            {user.role === 'teacher' && (
+              <Link href="/teacher" className={isActive('/teacher')}>My Courses</Link>
+            )}
             {user.role === 'admin' && (
               <Link href="/admin" className={isActive('/admin')}>Admin</Link>
             )}
             <div className="nav-user-info">
-              <span className="nav-xp-badge">⚡ {user.xp || 0} XP</span>
+              <span className={`badge badge-${user.role}`}>{user.role}</span>
               <div className="nav-avatar">{user.name?.[0]?.toUpperCase()}</div>
               <button onClick={logout}>Logout</button>
             </div>

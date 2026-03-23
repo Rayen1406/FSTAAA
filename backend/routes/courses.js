@@ -1,7 +1,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const { createCourse, getAllCourses, getCourseById, updateCourse, deleteCourse } = require('../controllers/courseController');
-const { protect, requireAdmin } = require('../middleware/auth');
+const { protect, requireTeacher } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 
 const router = express.Router();
@@ -12,7 +12,7 @@ router.get('/:id', getCourseById);
 router.post(
   '/',
   protect,
-  requireAdmin,
+  requireTeacher,
   validate([
     body('title').trim().notEmpty().withMessage('Title is required'),
     body('description').trim().notEmpty().withMessage('Description is required'),
@@ -21,7 +21,7 @@ router.post(
   createCourse
 );
 
-router.put('/:id', protect, requireAdmin, updateCourse);
-router.delete('/:id', protect, requireAdmin, deleteCourse);
+router.put('/:id', protect, requireTeacher, updateCourse);
+router.delete('/:id', protect, requireTeacher, deleteCourse);
 
 module.exports = router;

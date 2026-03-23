@@ -1,30 +1,26 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Navbar from '../../components/Navbar';
 import ProtectedRoute from '../../components/ProtectedRoute';
-import { adminAPI, courseAPI, quizAPI, lessonAPI } from '../../services/api';
+import DashboardLayout from '../../components/DashboardLayout';
+import { adminAPI } from '../../services/api';
 
 function AdminSidebar({ active, setActive }) {
   const items = [
-    { key: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { key: 'users', label: 'Users', icon: '👥' },
-    { key: 'courses', label: 'Courses', icon: '📚' },
-    { key: 'quizzes', label: 'Quizzes', icon: '📝' },
+    { key: 'dashboard', label: 'Overview' },
+    { key: 'users', label: 'Users' },
   ];
 
   return (
-    <div className="admin-sidebar">
-      <div className="admin-sidebar-title">Admin Panel</div>
+    <div className="admin-tabs">
       {items.map((item) => (
-        <div
+        <button
           key={item.key}
-          className={`admin-nav-item ${active === item.key ? 'active' : ''}`}
+          className={`btn ${active === item.key ? 'btn-primary' : 'btn-secondary'} btn-sm`}
           onClick={() => setActive(item.key)}
         >
-          <span>{item.icon}</span>
           {item.label}
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -43,32 +39,42 @@ function DashboardTab() {
 
   return (
     <>
-      <h2 className="page-title" style={{ marginBottom: 24 }}>Admin Dashboard</h2>
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(59, 130, 246, 0.1)' }}>👥</div>
+          <div className="stat-icon" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
           <div className="stat-value">{stats.totalUsers}</div>
           <div className="stat-label">Total Users</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            {stats.studentCount} students / {stats.teacherCount} teachers / {stats.adminCount} admins
+          </div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(249, 115, 22, 0.1)' }}>📚</div>
+          <div className="stat-icon" style={{ background: 'rgba(249, 115, 22, 0.1)', color: '#f97316' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
           <div className="stat-value">{stats.totalCourses}</div>
           <div className="stat-label">Courses</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(34, 197, 94, 0.1)' }}>📋</div>
+          <div className="stat-icon" style={{ background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
           <div className="stat-value">{stats.totalEnrollments}</div>
           <div className="stat-label">Enrollments</div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(168, 85, 247, 0.1)' }}>🏆</div>
+          <div className="stat-icon" style={{ background: 'rgba(168, 85, 247, 0.1)', color: '#a855f7' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          </div>
           <div className="stat-value">{stats.totalCertificates}</div>
           <div className="stat-label">Certificates</div>
         </div>
       </div>
 
       <div className="card" style={{ padding: 20, marginBottom: 24 }}>
-        <h3 style={{ marginBottom: 8 }}>Completion Rate</h3>
+        <h3 style={{ marginBottom: 8 }}>Course Completion Rate</h3>
         <div className="progress-bar" style={{ height: 12 }}>
           <div className="progress-bar-fill" style={{ width: `${stats.completionRate}%` }}></div>
         </div>
@@ -99,15 +105,34 @@ function DashboardTab() {
 function UsersTab() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showTeacherForm, setShowTeacherForm] = useState(false);
+  const [teacherForm, setTeacherForm] = useState({ name: '', email: '', password: '' });
+
+  const fetchUsers = () => {
+    adminAPI.getUsers().then(setUsers).catch(console.error).finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    adminAPI.getUsers().then(setUsers).catch(console.error).finally(() => setLoading(false));
+    fetchUsers();
   }, []);
 
-  const handleRoleChange = async (id, role) => {
+  const handleRoleChange = async (id, currentRole) => {
+    const roles = ['student', 'teacher', 'admin'];
+    const nextIndex = (roles.indexOf(currentRole) + 1) % roles.length;
+    const newRole = roles[nextIndex];
     try {
-      await adminAPI.updateUserRole(id, role);
-      setUsers(users.map((u) => (u._id === id ? { ...u, role } : u)));
+      await adminAPI.updateUserRole(id, newRole);
+      setUsers(users.map((u) => (u._id === id ? { ...u, role: newRole } : u)));
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleApprove = async (id) => {
+    try {
+      const res = await adminAPI.approveUser(id);
+      setUsers(users.map((u) => (u._id === id ? { ...u, isApproved: true } : u)));
+      alert(res.message);
     } catch (err) {
       alert(err.message);
     }
@@ -123,14 +148,54 @@ function UsersTab() {
     }
   };
 
+  const handleCreateTeacher = async (e) => {
+    e.preventDefault();
+    try {
+      await adminAPI.createTeacher(teacherForm);
+      alert('Teacher created successfully!');
+      setShowTeacherForm(false);
+      setTeacherForm({ name: '', email: '', password: '' });
+      fetchUsers();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   if (loading) return <div className="loading-spinner"><div className="spinner"></div></div>;
 
   return (
     <>
-      <h2 className="page-title" style={{ marginBottom: 24 }}>Manage Users</h2>
+      <div className="section-header" style={{ marginBottom: 24 }}>
+        <h2 className="page-title">Manage Users</h2>
+        <button className="btn btn-primary" onClick={() => setShowTeacherForm(!showTeacherForm)}>
+          {showTeacherForm ? 'Cancel' : '+ Create Teacher'}
+        </button>
+      </div>
+
+      {showTeacherForm && (
+        <form onSubmit={handleCreateTeacher} className="card" style={{ padding: 24, marginBottom: 24 }}>
+          <h3 style={{ marginBottom: 16 }}>Create New Teacher</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 16 }}>
+            <div className="form-group">
+              <label>Name</label>
+              <input className="form-input" value={teacherForm.name} onChange={(e) => setTeacherForm({ ...teacherForm, name: e.target.value })} required />
+            </div>
+            <div className="form-group">
+              <label>Email Address</label>
+              <input type="email" className="form-input" value={teacherForm.email} onChange={(e) => setTeacherForm({ ...teacherForm, email: e.target.value })} required />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input type="password" className="form-input" value={teacherForm.password} onChange={(e) => setTeacherForm({ ...teacherForm, password: e.target.value })} required minLength={6} />
+            </div>
+          </div>
+          <button type="submit" className="btn btn-primary">Create Account</button>
+        </form>
+      )}
+
       <table className="data-table">
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Role</th><th>XP</th><th>Actions</th></tr>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {users.map((u) => (
@@ -138,18 +203,32 @@ function UsersTab() {
               <td style={{ fontWeight: 600 }}>{u.name}</td>
               <td>{u.email}</td>
               <td>
-                <span className={`badge ${u.role === 'admin' ? 'badge-admin' : 'badge-student'}`}>
-                  {u.role}
+                <span className={`badge badge-${u.role}`}>
+                  {u.role.toUpperCase()}
                 </span>
               </td>
-              <td>{u.xp || 0}</td>
               <td>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span className={`badge ${u.isVerified ? 'badge-admin' : 'badge-student'}`} style={{ width: 'max-content' }}>
+                    Email: {u.isVerified ? 'VERIFIED' : 'UNVERIFIED'}
+                  </span>
+                  <span className={`badge ${u.isApproved ? 'badge-admin' : 'badge-teacher'}`} style={{ width: 'max-content' }}>
+                    Apprv: {u.isApproved ? 'YES' : 'PENDING'}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {!u.isApproved && u.role === 'student' && (
+                    <button className="btn btn-primary btn-sm" onClick={() => handleApprove(u._id)}>
+                      Approve
+                    </button>
+                  )}
                   <button
                     className="btn btn-secondary btn-sm"
-                    onClick={() => handleRoleChange(u._id, u.role === 'admin' ? 'student' : 'admin')}
+                    onClick={() => handleRoleChange(u._id, u.role)}
                   >
-                    Toggle
+                    Cycle Role
                   </button>
                   <button className="btn btn-danger btn-sm" onClick={() => handleDelete(u._id)}>Delete</button>
                 </div>
@@ -162,291 +241,22 @@ function UsersTab() {
   );
 }
 
-function CoursesTab() {
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [showLessonForm, setShowLessonForm] = useState(null);
-  const [form, setForm] = useState({ title: '', description: '', category: 'general', level: 'beginner', isPublished: true });
-  const [lessonForm, setLessonForm] = useState({ title: '', type: 'document', content: '', description: '' });
-
-  const fetchCourses = async () => {
-    try {
-      const data = await courseAPI.getAll('');
-      setCourses(data.courses || []);
-    } catch {
-      // Also try admin endpoint
-      try {
-        const data = await courseAPI.getAll('');
-        setCourses(data.courses || []);
-      } catch {}
-    }
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchCourses(); }, []);
-
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    try {
-      await courseAPI.create(form);
-      setShowForm(false);
-      setForm({ title: '', description: '', category: 'general', level: 'beginner', isPublished: true });
-      fetchCourses();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const handleAddLesson = async (e) => {
-    e.preventDefault();
-    try {
-      await lessonAPI.create({ ...lessonForm, course: showLessonForm });
-      setShowLessonForm(null);
-      setLessonForm({ title: '', type: 'document', content: '', description: '' });
-      fetchCourses();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const handleDelete = async (id) => {
-    if (!confirm('Delete this course and all its lessons?')) return;
-    try {
-      await courseAPI.delete(id);
-      fetchCourses();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  if (loading) return <div className="loading-spinner"><div className="spinner"></div></div>;
-
-  return (
-    <>
-      <div className="section-header" style={{ marginBottom: 24 }}>
-        <h2 className="page-title">Manage Courses</h2>
-        <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
-          {showForm ? '✕ Cancel' : '+ Create Course'}
-        </button>
-      </div>
-
-      {showForm && (
-        <form onSubmit={handleCreate} className="card" style={{ marginBottom: 24, padding: 24 }}>
-          <div className="form-group">
-            <label>Title</label>
-            <input className="form-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          </div>
-          <div className="form-group">
-            <label>Description</label>
-            <textarea className="form-textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div className="form-group">
-              <label>Category</label>
-              <select className="form-select" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                <option value="aerodynamics">Aerodynamics</option>
-                <option value="navigation">Navigation</option>
-                <option value="meteorology">Meteorology</option>
-                <option value="regulations">Regulations</option>
-                <option value="flight-mechanics">Flight Mechanics</option>
-                <option value="safety">Safety</option>
-                <option value="general">General</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Level</label>
-              <select className="form-select" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" className="btn btn-primary">Create Course</button>
-        </form>
-      )}
-
-      <table className="data-table">
-        <thead>
-          <tr><th>Title</th><th>Category</th><th>Level</th><th>Lessons</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-          {courses.map((c) => (
-            <tr key={c._id}>
-              <td style={{ fontWeight: 600 }}>{c.title}</td>
-              <td>{c.category}</td>
-              <td>
-                <span className={`course-card-level level-${c.level}`}>{c.level}</span>
-              </td>
-              <td>{c.totalLessons || 0}</td>
-              <td>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-secondary btn-sm" onClick={() => setShowLessonForm(showLessonForm === c._id ? null : c._id)}>
-                    + Lesson
-                  </button>
-                  <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c._id)}>Delete</button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {showLessonForm && (
-        <div className="modal-overlay" onClick={() => setShowLessonForm(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">Add Lesson</h3>
-              <button className="modal-close" onClick={() => setShowLessonForm(null)}>×</button>
-            </div>
-            <form onSubmit={handleAddLesson}>
-              <div className="form-group">
-                <label>Title</label>
-                <input className="form-input" value={lessonForm.title} onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label>Type</label>
-                <select className="form-select" value={lessonForm.type} onChange={(e) => setLessonForm({ ...lessonForm, type: e.target.value })}>
-                  <option value="video">Video</option>
-                  <option value="document">Document</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Content (URL for video, or text for document)</label>
-                <textarea className="form-textarea" value={lessonForm.content} onChange={(e) => setLessonForm({ ...lessonForm, content: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label>Description (optional)</label>
-                <textarea className="form-textarea" value={lessonForm.description} onChange={(e) => setLessonForm({ ...lessonForm, description: e.target.value })} style={{ minHeight: 60 }} />
-              </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Add Lesson</button>
-            </form>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-function QuizzesTab() {
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ title: '', course: '', passingScore: 70, questions: [{ question: '', options: ['', '', '', ''], correctAnswer: 0 }] });
-
-  const addQuestion = () => {
-    setForm({ ...form, questions: [...form.questions, { question: '', options: ['', '', '', ''], correctAnswer: 0 }] });
-  };
-
-  const updateQuestion = (idx, field, value) => {
-    const q = [...form.questions];
-    q[idx][field] = value;
-    setForm({ ...form, questions: q });
-  };
-
-  const updateOption = (qIdx, oIdx, value) => {
-    const q = [...form.questions];
-    q[qIdx].options[oIdx] = value;
-    setForm({ ...form, questions: q });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await quizAPI.create(form);
-      alert('Quiz created successfully!');
-      setShowForm(false);
-      setForm({ title: '', course: '', passingScore: 70, questions: [{ question: '', options: ['', '', '', ''], correctAnswer: 0 }] });
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  return (
-    <>
-      <div className="section-header" style={{ marginBottom: 24 }}>
-        <h2 className="page-title">Manage Quizzes</h2>
-        <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
-          {showForm ? '✕ Cancel' : '+ Create Quiz'}
-        </button>
-      </div>
-
-      {showForm && (
-        <form onSubmit={handleSubmit} className="card" style={{ padding: 24 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div className="form-group">
-              <label>Quiz Title</label>
-              <input className="form-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-            </div>
-            <div className="form-group">
-              <label>Course ID</label>
-              <input className="form-input" value={form.course} onChange={(e) => setForm({ ...form, course: e.target.value })} required placeholder="Paste course ID" />
-            </div>
-          </div>
-          <div className="form-group">
-            <label>Passing Score (%)</label>
-            <input type="number" className="form-input" value={form.passingScore} onChange={(e) => setForm({ ...form, passingScore: parseInt(e.target.value) })} min={0} max={100} style={{ width: 120 }} />
-          </div>
-
-          <h3 style={{ marginTop: 20, marginBottom: 16 }}>Questions</h3>
-          {form.questions.map((q, qIdx) => (
-            <div key={qIdx} className="card" style={{ marginBottom: 16, padding: 20, background: 'var(--bg-secondary)' }}>
-              <div className="question-number">Question {qIdx + 1}</div>
-              <div className="form-group">
-                <label>Question</label>
-                <input className="form-input" value={q.question} onChange={(e) => updateQuestion(qIdx, 'question', e.target.value)} required />
-              </div>
-              {q.options.map((opt, oIdx) => (
-                <div key={oIdx} className="form-group" style={{ marginBottom: 8 }}>
-                  <label style={{ fontSize: '0.75rem' }}>Option {String.fromCharCode(65 + oIdx)}</label>
-                  <input className="form-input" value={opt} onChange={(e) => updateOption(qIdx, oIdx, e.target.value)} required />
-                </div>
-              ))}
-              <div className="form-group">
-                <label>Correct Answer</label>
-                <select className="form-select" value={q.correctAnswer} onChange={(e) => updateQuestion(qIdx, 'correctAnswer', parseInt(e.target.value))}>
-                  {q.options.map((_, i) => (
-                    <option key={i} value={i}>Option {String.fromCharCode(65 + i)}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          ))}
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button type="button" className="btn btn-secondary" onClick={addQuestion}>+ Add Question</button>
-            <button type="submit" className="btn btn-primary">Create Quiz</button>
-          </div>
-        </form>
-      )}
-
-      {!showForm && (
-        <div className="empty-state">
-          <div className="empty-state-icon">📝</div>
-          <h3>Create quizzes for your courses</h3>
-          <p>Click &quot;Create Quiz&quot; to add a new quiz with MCQ questions.</p>
-        </div>
-      )}
-    </>
-  );
-}
-
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
 
   return (
-    <ProtectedRoute adminOnly>
-      <Navbar />
-      <div className="page-container">
-        <div className="admin-layout">
-          <AdminSidebar active={activeTab} setActive={setActiveTab} />
-          <div className="admin-content">
-            {activeTab === 'dashboard' && <DashboardTab />}
-            {activeTab === 'users' && <UsersTab />}
-            {activeTab === 'courses' && <CoursesTab />}
-            {activeTab === 'quizzes' && <QuizzesTab />}
-          </div>
+    <ProtectedRoute allowedRoles={['admin']}>
+      <DashboardLayout>
+        <div className="page-header animate-in">
+          <h1 className="page-title">Admin Panel</h1>
+          <p className="page-subtitle">System management and analytics</p>
         </div>
-      </div>
+        <AdminSidebar active={activeTab} setActive={setActiveTab} />
+        <div style={{ marginTop: 24 }}>
+          {activeTab === 'dashboard' && <DashboardTab />}
+          {activeTab === 'users' && <UsersTab />}
+        </div>
+      </DashboardLayout>
     </ProtectedRoute>
   );
 }

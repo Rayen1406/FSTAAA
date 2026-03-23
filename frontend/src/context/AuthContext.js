@@ -32,6 +32,11 @@ export function AuthProvider({ children }) {
 
   const register = async (name, email, password) => {
     const data = await authAPI.register({ name, email, password });
+    return data;
+  };
+
+  const verifyOtp = async (email, otp) => {
+    const data = await authAPI.verifyOtp({ email, otp });
     localStorage.setItem('aeropath_token', data.token);
     setUser(data.user);
     return data;
@@ -42,8 +47,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const refreshProfile = async () => {
+    try {
+      const userData = await authAPI.getProfile();
+      setUser(userData);
+    } catch {}
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading, setUser }}>
+    <AuthContext.Provider value={{ user, login, register, verifyOtp, logout, loading, setUser, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

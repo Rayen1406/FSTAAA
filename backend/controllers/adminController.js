@@ -36,4 +36,22 @@ const deleteUser = async (req, res, next) => {
   }
 };
 
-module.exports = { getStats, getAllUsers, updateUserRole, deleteUser };
+const approveUser = async (req, res, next) => {
+  try {
+    const result = await adminService.approveUser(req.params.id);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createTeacher = async (req, res, next) => {
+  try {
+    const result = await adminService.createTeacher(req.body);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getStats, getAllUsers, updateUserRole, deleteUser, approveUser, createTeacher };

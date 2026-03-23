@@ -21,7 +21,9 @@ const request = async (endpoint, options = {}) => {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.message || 'Something went wrong');
+    const error = new Error(data.message || 'Something went wrong');
+    error.code = data.code;
+    throw error;
   }
 
   return data;
@@ -30,9 +32,12 @@ const request = async (endpoint, options = {}) => {
 // Auth
 export const authAPI = {
   register: (data) => request('/auth/register', { method: 'POST', body: data }),
+  verifyOtp: (data) => request('/auth/verify-otp', { method: 'POST', body: data }),
+  resendOtp: (data) => request('/auth/resend-otp', { method: 'POST', body: data }),
   login: (data) => request('/auth/login', { method: 'POST', body: data }),
   getProfile: () => request('/auth/profile'),
   updateProfile: (data) => request('/auth/profile', { method: 'PUT', body: data }),
+  changePassword: (data) => request('/auth/change-password', { method: 'PUT', body: data }),
 };
 
 // Courses
@@ -46,7 +51,15 @@ export const courseAPI = {
 
 // Lessons
 export const lessonAPI = {
-  create: (data) => request('/lessons', { method: 'POST', body: data }),
+  create: (data) => {
+    const formData = new FormData();
+    Object.keys(data).forEach((key) => {
+      if (data[key] !== undefined && data[key] !== null) {
+        formData.append(key, data[key]);
+      }
+    });
+    return request('/lessons', { method: 'POST', body: formData, isFormData: true });
+  },
   update: (id, data) => request(`/lessons/${id}`, { method: 'PUT', body: data }),
   delete: (id) => request(`/lessons/${id}`, { method: 'DELETE' }),
   complete: (id) => request(`/lessons/${id}/complete`, { method: 'PUT' }),
@@ -81,4 +94,13 @@ export const adminAPI = {
   getUsers: () => request('/admin/users'),
   updateUserRole: (id, role) => request(`/admin/users/${id}`, { method: 'PUT', body: { role } }),
   deleteUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
+  approveUser: (id) => request(`/admin/users/${id}/approve`, { method: 'PUT' }),
+  createTeacher: (data) => request('/admin/teachers', { method: 'POST', body: data }),
+};
+
+// Teacher
+export const teacherAPI = {
+  getMyCourses: () => request('/teacher/courses'),
+  getCourseStudents: (id) => request(`/teacher/courses/${id}/students`),
+  getCourseQuizResults: (id) => request(`/teacher/courses/${id}/quiz-results`),
 };

@@ -22,7 +22,7 @@ const certificateSchema = new mongoose.Schema({
   },
 });
 
-certificateSchema.index({ certificateId: 1 }, { unique: true });
+
 certificateSchema.index({ user: 1, course: 1 });
 
 module.exports = mongoose.model('Certificate', certificateSchema);

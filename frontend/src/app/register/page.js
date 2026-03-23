@@ -24,7 +24,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(name, email, password);
-      router.push('/dashboard');
+      router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -86,7 +86,7 @@ export default function RegisterPage() {
             disabled={loading}
             id="register-submit"
           >
-            {loading ? 'Creating account...' : '🛩️ Create Account'}
+            {loading ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
 

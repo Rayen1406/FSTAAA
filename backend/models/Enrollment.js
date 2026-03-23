@@ -11,26 +11,26 @@ const enrollmentSchema = new mongoose.Schema({
     ref: 'Course',
     required: true,
   },
+  completedLessons: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Lesson',
+  }],
   progress: {
     type: Number,
     default: 0,
     min: 0,
     max: 100,
   },
-  completedLessons: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Lesson',
-  }],
   isCompleted: {
     type: Boolean,
     default: false,
   },
+  completedAt: {
+    type: Date,
+  },
   enrolledAt: {
     type: Date,
     default: Date.now,
-  },
-  completedAt: {
-    type: Date,
   },
 });
 
